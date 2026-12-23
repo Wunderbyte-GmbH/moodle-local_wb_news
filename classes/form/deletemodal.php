@@ -23,6 +23,7 @@
 
 namespace local_wb_news\form;
 use local_wb_news\news;
+use local_wb_news\local\access;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -68,8 +69,9 @@ class deletemodal extends dynamic_form {
      * @return void
      */
     protected function check_access_for_dynamic_submission(): void {
-        // phpcs:ignore
-        // TODO: capability to create advisors
+        // Checked on the stored news item, not on the submitted instanceid.
+        $id = $this->optional_param('id', 0, PARAM_INT);
+        access::require_allowed(access::can_manage_news($id));
     }
 
     /**
@@ -86,6 +88,7 @@ class deletemodal extends dynamic_form {
 
         $data = $this->get_data();
 
+        access::require_allowed(access::can_manage_news((int) $data->id));
         $news = news::getinstance($data->instanceid ?? 0);
         $news->delete_news($data);
 

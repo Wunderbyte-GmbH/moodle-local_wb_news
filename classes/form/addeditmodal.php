@@ -24,6 +24,7 @@
 namespace local_wb_news\form;
 use core_tag_tag;
 use local_wb_news\news;
+use local_wb_news\local\access;
 use local_wb_news\local\restrictions\manager as restrictions_manager;
 use context;
 use core_form\dynamic_form;
@@ -207,35 +208,17 @@ class addeditmodal extends dynamic_form {
      * @return void
      */
     protected function check_access_for_dynamic_submission(): void {
-        // phpcs:ignore
-        // TODO: capability to create advisors!
+        $id = $this->optional_param('id', 0, PARAM_INT);
+        // Target instance: the select (used for copies) or the instance the button belongs to.
+        $instanceid = $this->optional_param('instanceid', 0, PARAM_INT)
+            ?: $this->optional_param('hiddeninstanceid', 0, PARAM_INT);
 
-        $ajaxformdata = $this->_ajaxformdata;
-
-        $id = $ajaxformdata['id'] ?? 0;
-        $news = news::getinstance((int)$id);
-
-        $contextids = $news->return_contextids();
-
-        $hasaccess = false;
-
-        foreach ($contextids as $contextid) {
-            try {
-                $context = context::instance_by_id($contextid);
-                if (has_capability('local/wb_news:manage', $context)) {
-                    $hasaccess = true;
-                     break;
-                }
-            } catch (\Exception $e) {
-                // Do nothing, we will skip this entry.
-                if (is_siteadmin()) {
-                    $hasaccess = true;
-                }
-            }
+        // Existing news (edit / copy source): checked on the instance it is really stored in.
+        if ($id > 0) {
+            access::require_allowed(access::can_manage_news($id));
         }
-        if (!empty($contextids) && !$hasaccess) {
-            throw new \moodle_exception(get_string('accessdenied', 'local_wb_news'));
-        }
+        // The instance the news is written to.
+        access::require_allowed(access::can_manage_instance($instanceid));
     }
 
     /**
@@ -256,6 +239,11 @@ class addeditmodal extends dynamic_form {
 
         if (empty($data->instanceid)) {
             $data->instanceid = $data->hiddeninstanceid ?? 0;
+        }
+        // Re-check with the final values (instanceid may come from the copy select).
+        access::require_allowed(access::can_manage_instance((int) $data->instanceid));
+        if (!empty($data->id)) {
+            access::require_allowed(access::can_manage_news((int) $data->id));
         }
 
         $news = news::getinstance($data->instanceid);

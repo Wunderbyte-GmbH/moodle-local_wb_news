@@ -23,6 +23,7 @@
 
 namespace local_wb_news\form;
 use local_wb_news\news;
+use local_wb_news\local\access;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -107,8 +108,15 @@ class addeditinstancemodal extends dynamic_form {
      * @return void
      */
     protected function check_access_for_dynamic_submission(): void {
-        // phpcs:ignore
-        // TODO: capability to create advisors
+        // ID is the instance id here.
+        $id = $this->optional_param('id', 0, PARAM_INT);
+        if ($id > 0) {
+            // Edit (index.php or the shortcode edit button): user must be allowed to manage this instance.
+            access::require_allowed(access::can_edit_instances() && access::can_manage_instance($id));
+        } else {
+            // New instances are only created on index.php.
+            require_capability('local/wb_news:editinstances', \context_system::instance());
+        }
     }
 
     /**
@@ -125,6 +133,9 @@ class addeditinstancemodal extends dynamic_form {
 
         $data = $this->get_data();
 
+        // The user must also be able to manage the instance with its new restrictions,
+        // e.g. nobody may remove a restriction to contexts they do not manage.
+        access::require_allowed(access::can_manage_contextids($data->contextids ?? []));
         $news = news::getinstance($data->instanceid ?? 0);
         $news->update_newsinstance($data);
 

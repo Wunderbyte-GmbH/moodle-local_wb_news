@@ -23,6 +23,7 @@
 
 namespace local_wb_news\form;
 use local_wb_news\news;
+use local_wb_news\local\access;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -68,8 +69,12 @@ class deleteinstancemodal extends dynamic_form {
      * @return void
      */
     protected function check_access_for_dynamic_submission(): void {
-        // phpcs:ignore
-        // TODO: capability to create advisors
+        // Instances are deleted from index.php, which requires editinstances.
+        $id = $this->optional_param('id', 0, PARAM_INT);
+        access::require_allowed(
+            has_capability('local/wb_news:editinstances', \context_system::instance())
+            && access::can_manage_instance($id)
+        );
     }
 
     /**
