@@ -23,6 +23,7 @@
  * @copyright 2024 Georg Maißer
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace local_wb_news;
 
 use local_wb_news\output\wb_news;

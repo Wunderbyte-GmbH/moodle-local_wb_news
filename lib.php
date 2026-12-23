@@ -39,28 +39,11 @@
 function local_wb_news_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
     global $DB;
 
-    // @codingStandardsIgnoreStart
-    /*
-    if ($context->contextlevel != CONTEXT_SYSTEM) {
-        return false;
-    }
-    */
-
-    //require_login();
-
-
     if ($filearea != 'bgimage' && $filearea != 'icon') {
         return false;
     }
 
-
     $itemid = (int)array_shift($args);
-
-    /*
-    if ($itemid != 0) {
-     //   return false;
-    }
-    */
 
     $fs = get_file_storage();
 
@@ -68,7 +51,7 @@ function local_wb_news_pluginfile($course, $cm, $context, $filearea, $args, $for
     if (empty($args)) {
         $filepath = '/';
     } else {
-        $filepath = '/'.implode('/', $args).'/';
+        $filepath = '/' . implode('/', $args) . '/';
     }
 
     $file = $fs->get_file($context->id, 'local_wb_news', $filearea, $itemid, $filepath, $filename);
@@ -76,7 +59,6 @@ function local_wb_news_pluginfile($course, $cm, $context, $filearea, $args, $for
         return false;
     }
 
-    // finally send the file
-    send_stored_file($file, 0, 0, true, $options); // download MUST be forced - security!
-    // @codingStandardsIgnoreEnd
+    // Finally send the file. Download must be forced for security.
+    send_stored_file($file, 0, 0, true, $options);
 }

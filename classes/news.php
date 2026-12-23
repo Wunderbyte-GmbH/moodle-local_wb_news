@@ -15,6 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 namespace local_wb_news;
+
 use core_tag_tag;
 use local_wb_news\event\instance_created;
 use local_wb_news\event\instance_deleted;

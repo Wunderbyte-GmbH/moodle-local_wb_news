@@ -16,7 +16,6 @@
 
 namespace local_wb_news;
 
-
 defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->libdir . '/filelib.php');

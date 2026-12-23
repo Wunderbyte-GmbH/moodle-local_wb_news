@@ -22,6 +22,7 @@
  */
 
 namespace local_wb_news\form;
+
 use core_tag_tag;
 use local_wb_news\news;
 use local_wb_news\local\access;

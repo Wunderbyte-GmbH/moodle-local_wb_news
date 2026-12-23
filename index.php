@@ -29,9 +29,8 @@ use local_wb_news\output\wb_news;
 use stdClass;
 use context;
 
-// @codingStandardsIgnoreStart
 require('../../config.php');
-// @codingStandardsIgnoreEnd
+require_login();
 require_once($CFG->libdir . '/formslib.php');
 require_once($CFG->libdir . '/datalib.php');
 
